@@ -312,11 +312,11 @@ private class AnalyzerSchema(val analysisSchema: String) {
   var invalidMessages : StringBuilder = new StringBuilder()
   try {
     schemaConfig.defaultLuceneMatchVersion.foreach { version =>
-      if ( ! LuceneVersion.parseLeniently(version).onOrAfter(LuceneVersion.LUCENE_7_0_0)) {
+      if ( ! LuceneVersion.parseLeniently(version).onOrAfter(LuceneVersion.LUCENE_9_8_0)) {
         isValid = false
         invalidMessages.append(
           s"""defaultLuceneMatchVersion "${schemaConfig.defaultLuceneMatchVersion}"""")
-          .append(" is not on or after ").append(LuceneVersion.LUCENE_7_0_0).append("\n")
+          .append(" is not on or after ").append(LuceneVersion.LUCENE_9_8_0).append("\n")
       }
     }
   } catch {
@@ -351,7 +351,7 @@ private class AnalyzerSchema(val analysisSchema: String) {
     }
   }
   def getAnalyzer(fieldName: String): Option[Analyzer] = {
-    var analyzer: Option[Analyzer] = None
+      var analyzer: Option[Analyzer] = None
     if (isValid) {
       var fieldConfig = schemaConfig.namedFields.get(fieldName)
       if (fieldConfig.isEmpty) {
@@ -382,9 +382,11 @@ private class AnalyzerSchema(val analysisSchema: String) {
           try {
             val clazz = Utils.classForName(fieldConfig.get.analyzer)
             analyzer = Some(clazz.newInstance.asInstanceOf[Analyzer])
-            schemaConfig.defaultLuceneMatchVersion foreach { version =>
-              analyzer.get.setVersion(LuceneVersion.parseLeniently(version))
-            }
+            // TODO analyzer.get.setVersion is no longer supported by lucene
+            // TODO possibly remove the schemaConfig.defaultLuceneMatchVersion? TBD
+//            schemaConfig.defaultLuceneMatchVersion foreach { version =>
+//              analyzer.get.setVersion(LuceneVersion.parseLeniently(version))
+//            }
           } catch {
             case NonFatal(e) => isValid = false
               val writer = new StringWriter

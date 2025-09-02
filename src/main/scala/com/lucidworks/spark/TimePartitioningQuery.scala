@@ -81,7 +81,7 @@ class TimePartitioningQuery(solrConf: SolrConf, query: SolrQuery, partitions: Op
 
   def findAllPartitions: List[String] = {
     val collections: Set[String] = SolrSupport.getCachedCloudClient(solrConf.getZkHost.get)
-        .getZkStateReader.getClusterState.getCollectionsMap.keySet().asScala.toSet
+        .getClusterState.getCollectionsMap.keySet().asScala.toSet
     val partitionMatchRegex: Pattern = getPartitionMatchRegex
 
     val partitionListBuffer: ListBuffer[String] = ListBuffer.empty[String]
